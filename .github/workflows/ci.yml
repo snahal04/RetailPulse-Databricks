@@ -1,0 +1,77 @@
+name: Retail Data Platform CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  quality-and-tests:
+
+    name: Code Quality and Unit Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    steps:
+
+      # 1. Checkout repository
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      # 2. Configure Java for PySpark
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # 3. Configure Python
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # 4. Verify environment
+      - name: Verify versions
+        run: |
+          python --version
+          java -version
+
+      # 5. Install project and development dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install -e ".[dev]"
+
+      # 6. Check code quality
+      - name: Run Ruff
+        run: |
+          ruff check src tests
+
+      # 7. Validate Python syntax
+      - name: Compile Python modules
+        run: |
+          python -m compileall -q src tests
+
+      # 8. Execute PySpark unit tests
+      - name: Run PySpark unit tests
+        run: |
+          python -m pytest tests/unit -v
