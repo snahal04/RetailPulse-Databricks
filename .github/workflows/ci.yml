@@ -55,16 +55,22 @@ jobs:
           python --version
           java -version
 
-      # 5. Install project and development dependencies
+      # Install project and development dependencies
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
-      # 6. Check code quality
+      # Verify Ruff installation
+      - name: Verify Ruff
+        run: |
+          python -m pip show ruff
+          python -m ruff --version
+
+      # Run code quality checks
       - name: Run Ruff
         run: |
-          ruff check src tests
+          python -m ruff check src tests
 
       # 7. Validate Python syntax
       - name: Compile Python modules
