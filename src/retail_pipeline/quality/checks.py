@@ -1,5 +1,7 @@
 from collections.abc import Sequence
+
 from pyspark.sql import DataFrame
+
 
 def require_columns(
     df: DataFrame,
