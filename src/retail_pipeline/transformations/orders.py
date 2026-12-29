@@ -1,24 +1,11 @@
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
-from pyspark.sql.types import DecimalType
 
 from retail_pipeline.quality.checks import require_columns
 
 
 def clean_orders(df: DataFrame) -> DataFrame:
-    """
-    Standardize retail order records.
 
-    Rules:
-    1. Validate required columns.
-    2. Trim string columns.
-    3. Convert order status to uppercase.
-    4. Cast order amount to Decimal(18,2).
-    5. Remove null and blank order IDs.
-
-    Invalid numeric amounts become NULL and should be
-    handled by downstream data-quality validation.
-    """
     required_columns = [
         "order_id",
         "customer_id",
@@ -44,5 +31,5 @@ def clean_orders(df: DataFrame) -> DataFrame:
 
     return cleaned_df.filter(
         F.col("order_id").isNotNull()
-        & (F.length(F.col("order_id")) > 0) # to filter out empty string
+        & (F.length(F.col("order_id")) > 0)
     )

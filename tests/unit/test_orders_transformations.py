@@ -1,7 +1,6 @@
 from decimal import Decimal
 
 import pytest
-
 from pyspark.sql.types import DecimalType, StringType, StructField, StructType
 
 from retail_pipeline.transformations.orders import clean_orders
