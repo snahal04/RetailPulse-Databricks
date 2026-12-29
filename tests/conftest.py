@@ -5,16 +5,24 @@ from pyspark.sql import SparkSession
 
 @pytest.fixture(scope="session")
 def spark():
-    """
-    Reuse the Spark session provided by Databricks.
 
-    Do not stop this session because it belongs to
-    the Databricks notebook environment.
-    """
+    # Case 1: Running inside Databricks
+    existing_session = SparkSession.getActiveSession()
 
-    session = SparkSession.getActiveSession()
+    if existing_session is not None:
+        yield existing_session
+        return
 
-    if session is None:
-        session = SparkSession.builder.getOrCreate()
+    # Case 2: Running in GitHub Actions or local environment
+    session = (
+        SparkSession.builder
+        .master("local[2]")
+        .appName("retail-data-platform-tests")
+        .config("spark.ui.enabled", "false")
+        .config("spark.sql.shuffle.partitions", "2")
+        .getOrCreate()
+    )
 
-    return session
+    yield session
+
+    session.stop()
